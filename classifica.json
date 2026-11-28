@@ -1,7 +1,7 @@
 {
  "girone": "Calcio Open C a 7 - Girone D",
  "fonte": "https://www.csi.milano.it/albo/risultati-calendario-classifiche-squadre.html?campionato=116&q=cla",
- "aggiornata": "2026-11-28T17:36:55+00:00",
+ "aggiornata": "2026-11-28T23:43:41+00:00",
  "righe": [
   {
    "pos": 1,
@@ -61,6 +61,20 @@
   },
   {
    "pos": 5,
+   "squadra": "LEO TEAM BIANCA",
+   "pt": 14,
+   "g": 9,
+   "v": 4,
+   "p": 3,
+   "n": 2,
+   "pen": 0,
+   "gf": 31,
+   "gs": 30,
+   "zona": "",
+   "ufficiosa": true
+  },
+  {
+   "pos": 6,
    "squadra": "GAN OPEN C1",
    "pt": 13,
    "g": 9,
@@ -70,20 +84,6 @@
    "pen": 0,
    "gf": 24,
    "gs": 24,
-   "zona": "",
-   "ufficiosa": true
-  },
-  {
-   "pos": 6,
-   "squadra": "LEO TEAM BIANCA",
-   "pt": 13,
-   "g": 8,
-   "v": 4,
-   "p": 3,
-   "n": 1,
-   "pen": 0,
-   "gf": 28,
-   "gs": 27,
    "zona": "",
    "ufficiosa": true
   },
@@ -118,16 +118,16 @@
   {
    "pos": 9,
    "squadra": "S.CARLO GORGONZOLA",
-   "pt": 9,
-   "g": 8,
+   "pt": 10,
+   "g": 9,
    "v": 3,
    "p": 5,
-   "n": 0,
+   "n": 1,
    "pen": 0,
-   "gf": 22,
-   "gs": 25,
+   "gf": 25,
+   "gs": 28,
    "zona": "",
-   "ufficiosa": false
+   "ufficiosa": true
   },
   {
    "pos": 10,
