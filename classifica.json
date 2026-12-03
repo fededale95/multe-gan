@@ -1,7 +1,7 @@
 {
  "girone": "Calcio Open C a 7 - Girone D",
  "fonte": "https://www.csi.milano.it/albo/risultati-calendario-classifiche-squadre.html?campionato=116&q=cla",
- "aggiornata": "2026-11-28T23:43:41+00:00",
+ "aggiornata": "2026-12-03T02:29:07+00:00",
  "righe": [
   {
    "pos": 1,
@@ -15,18 +15,18 @@
    "gf": 43,
    "gs": 12,
    "zona": "promozione",
-   "ufficiosa": true
+   "ufficiosa": false
   },
   {
    "pos": 2,
    "squadra": "PLESIOS VIMO",
-   "pt": 22,
-   "g": 9,
-   "v": 7,
+   "pt": 25,
+   "g": 10,
+   "v": 8,
    "p": 1,
    "n": 1,
    "pen": 0,
-   "gf": 38,
+   "gf": 41,
    "gs": 25,
    "zona": "playoff",
    "ufficiosa": true
@@ -34,33 +34,19 @@
   {
    "pos": 3,
    "squadra": "S.CARLO CASORETTO OPEN C",
-   "pt": 17,
-   "g": 9,
-   "v": 5,
+   "pt": 20,
+   "g": 10,
+   "v": 6,
    "p": 2,
    "n": 2,
    "pen": 0,
-   "gf": 39,
-   "gs": 26,
+   "gf": 48,
+   "gs": 31,
    "zona": "playoff",
    "ufficiosa": true
   },
   {
    "pos": 4,
-   "squadra": "SPERANZA - CINISELLO",
-   "pt": 14,
-   "g": 9,
-   "v": 4,
-   "p": 3,
-   "n": 2,
-   "pen": 0,
-   "gf": 37,
-   "gs": 26,
-   "zona": "",
-   "ufficiosa": true
-  },
-  {
-   "pos": 5,
    "squadra": "LEO TEAM BIANCA",
    "pt": 14,
    "g": 9,
@@ -70,6 +56,20 @@
    "pen": 0,
    "gf": 31,
    "gs": 30,
+   "zona": "",
+   "ufficiosa": false
+  },
+  {
+   "pos": 5,
+   "squadra": "SPERANZA - CINISELLO",
+   "pt": 14,
+   "g": 10,
+   "v": 4,
+   "p": 4,
+   "n": 2,
+   "pen": 0,
+   "gf": 42,
+   "gs": 35,
    "zona": "",
    "ufficiosa": true
   },
@@ -85,7 +85,7 @@
    "gf": 24,
    "gs": 24,
    "zona": "",
-   "ufficiosa": true
+   "ufficiosa": false
   },
   {
    "pos": 7,
@@ -99,7 +99,7 @@
    "gf": 33,
    "gs": 35,
    "zona": "",
-   "ufficiosa": true
+   "ufficiosa": false
   },
   {
    "pos": 8,
@@ -113,19 +113,19 @@
    "gf": 18,
    "gs": 33,
    "zona": "",
-   "ufficiosa": true
+   "ufficiosa": false
   },
   {
    "pos": 9,
    "squadra": "S.CARLO GORGONZOLA",
    "pt": 10,
-   "g": 9,
+   "g": 10,
    "v": 3,
-   "p": 5,
+   "p": 6,
    "n": 1,
    "pen": 0,
    "gf": 25,
-   "gs": 28,
+   "gs": 31,
    "zona": "",
    "ufficiosa": true
   },
@@ -141,7 +141,7 @@
    "gf": 23,
    "gs": 27,
    "zona": "",
-   "ufficiosa": true
+   "ufficiosa": false
   },
   {
    "pos": 11,
@@ -155,7 +155,7 @@
    "gf": 20,
    "gs": 44,
    "zona": "",
-   "ufficiosa": true
+   "ufficiosa": false
   },
   {
    "pos": 12,
@@ -169,7 +169,7 @@
    "gf": 16,
    "gs": 37,
    "zona": "",
-   "ufficiosa": true
+   "ufficiosa": false
   }
  ]
 }
