@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sys
+import time
 import unicodedata
 import urllib.parse
 import urllib.request
@@ -39,6 +40,20 @@ def csi_post(params):
     })
     with urllib.request.urlopen(req, timeout=40) as r:
         return r.read().decode("utf-8", errors="replace")
+
+
+def leggi_classifica():
+    """Il sito CSI a volte risponde vuoto per qualche istante: riprovo prima di arrendermi."""
+    for tentativo in range(3):
+        try:
+            righe = parse_classifica(csi_post({"albo": "ok", "classifiche": "ok", "campionato": CAMPIONATO, "squadra": "", "girone": GIRONE}))
+            if len(righe) >= 2:
+                return righe
+        except Exception as e:  # rete o sito momentaneamente giu'
+            print("Tentativo", tentativo + 1, "non riuscito:", e)
+        if tentativo < 2:
+            time.sleep(30)
+    raise RuntimeError("classifica vuota o formato cambiato")
 
 
 def cell_text(td):
@@ -147,9 +162,7 @@ def main():
 
     # --- classifica
     try:
-        righe = parse_classifica(csi_post({"albo": "ok", "classifiche": "ok", "campionato": CAMPIONATO, "squadra": "", "girone": GIRONE}))
-        if len(righe) < 2:
-            raise RuntimeError("classifica vuota o formato cambiato")
+        righe = leggi_classifica()
         old = {}
         if os.path.exists(OUT):
             with open(OUT, encoding="utf-8") as f:

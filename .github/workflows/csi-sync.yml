@@ -2,7 +2,7 @@ name: Aggiorna classifica e risultati dal CSI
 
 on:
   schedule:
-    - cron: "17 */3 * * *"   # ogni 3 ore
+    - cron: "41 * * * *"   # ogni ora: GitHub salta spesso le partenze programmate, cosi' ne arrivano abbastanza
   workflow_dispatch:          # avvio a mano da "Actions"
 
 permissions:
