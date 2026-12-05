@@ -1,7 +1,7 @@
 {
  "girone": "Calcio Open C a 7 - Girone D",
  "fonte": "https://www.csi.milano.it/albo/risultati-calendario-classifiche-squadre.html?campionato=116&q=cla",
- "aggiornata": "2026-12-03T17:36:37+00:00",
+ "aggiornata": "2026-12-05T18:57:02+00:00",
  "righe": [
   {
    "pos": 1,
@@ -47,6 +47,20 @@
   },
   {
    "pos": 4,
+   "squadra": "OSGM ASD",
+   "pt": 16,
+   "g": 10,
+   "v": 5,
+   "p": 4,
+   "n": 1,
+   "pen": 0,
+   "gf": 36,
+   "gs": 36,
+   "zona": "",
+   "ufficiosa": true
+  },
+  {
+   "pos": 5,
    "squadra": "LEO TEAM BIANCA",
    "pt": 14,
    "g": 10,
@@ -60,7 +74,7 @@
    "ufficiosa": true
   },
   {
-   "pos": 5,
+   "pos": 6,
    "squadra": "SPERANZA - CINISELLO",
    "pt": 14,
    "g": 10,
@@ -74,7 +88,7 @@
    "ufficiosa": true
   },
   {
-   "pos": 6,
+   "pos": 7,
    "squadra": "GAN OPEN C1",
    "pt": 13,
    "g": 9,
@@ -84,20 +98,6 @@
    "pen": 0,
    "gf": 24,
    "gs": 24,
-   "zona": "",
-   "ufficiosa": false
-  },
-  {
-   "pos": 7,
-   "squadra": "OSGM ASD",
-   "pt": 13,
-   "g": 9,
-   "v": 4,
-   "p": 4,
-   "n": 1,
-   "pen": 0,
-   "gf": 33,
-   "gs": 35,
    "zona": "",
    "ufficiosa": false
   },
@@ -147,15 +147,15 @@
    "pos": 11,
    "squadra": "ASCOT TRIANTE",
    "pt": 4,
-   "g": 9,
+   "g": 10,
    "v": 1,
-   "p": 7,
+   "p": 8,
    "n": 1,
    "pen": 0,
-   "gf": 20,
-   "gs": 44,
+   "gf": 21,
+   "gs": 47,
    "zona": "",
-   "ufficiosa": false
+   "ufficiosa": true
   },
   {
    "pos": 12,
