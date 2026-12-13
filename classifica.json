@@ -1,21 +1,21 @@
 {
  "girone": "Calcio Open C a 7 - Girone D",
  "fonte": "https://www.csi.milano.it/albo/risultati-calendario-classifiche-squadre.html?campionato=116&q=cla",
- "aggiornata": "2026-12-12T11:58:34+00:00",
+ "aggiornata": "2026-12-13T20:20:56+00:00",
  "righe": [
   {
    "pos": 1,
    "squadra": "PRO LISSONE",
-   "pt": 30,
-   "g": 10,
-   "v": 10,
+   "pt": 33,
+   "g": 11,
+   "v": 11,
    "p": 0,
    "n": 0,
    "pen": 0,
-   "gf": 49,
-   "gs": 12,
+   "gf": 53,
+   "gs": 14,
    "zona": "promozione",
-   "ufficiosa": false
+   "ufficiosa": true
   },
   {
    "pos": 2,
@@ -133,15 +133,15 @@
    "pos": 10,
    "squadra": "SANFRA 'TM",
    "pt": 8,
-   "g": 9,
+   "g": 10,
    "v": 2,
-   "p": 5,
+   "p": 6,
    "n": 2,
    "pen": 0,
-   "gf": 26,
-   "gs": 32,
+   "gf": 28,
+   "gs": 36,
    "zona": "",
-   "ufficiosa": false
+   "ufficiosa": true
   },
   {
    "pos": 11,
