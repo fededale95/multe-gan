@@ -1,7 +1,7 @@
 {
  "girone": "Calcio Open C a 7 - Girone D",
  "fonte": "https://www.csi.milano.it/albo/risultati-calendario-classifiche-squadre.html?campionato=116&q=cla",
- "aggiornata": "2026-12-16T22:45:54+00:00",
+ "aggiornata": "2026-12-18T14:22:31+00:00",
  "righe": [
   {
    "pos": 1,
@@ -132,16 +132,16 @@
   {
    "pos": 10,
    "squadra": "SANFRA 'TM",
-   "pt": 8,
-   "g": 10,
+   "pt": 9,
+   "g": 11,
    "v": 2,
    "p": 6,
-   "n": 2,
+   "n": 3,
    "pen": 0,
    "gf": 28,
    "gs": 36,
    "zona": "",
-   "ufficiosa": false
+   "ufficiosa": true
   },
   {
    "pos": 11,
@@ -160,16 +160,16 @@
   {
    "pos": 12,
    "squadra": "REAL ROMBON",
-   "pt": 0,
-   "g": 10,
+   "pt": 1,
+   "g": 11,
    "v": 0,
    "p": 10,
-   "n": 0,
+   "n": 1,
    "pen": 0,
    "gf": 16,
    "gs": 50,
    "zona": "",
-   "ufficiosa": false
+   "ufficiosa": true
   }
  ]
 }
