@@ -123,6 +123,9 @@ button{cursor:pointer}
 .home .tile.prep .tl,.home .tile.prep .tl b,.home .tile.prep .go{color:#1f1200}
 .home .tile.prep .tl{min-height:0}
 @media (max-width:760px){.home:has(.prep){gap:6px;margin-top:10px}.home:has(.prep) .tile{padding:5px 14px;gap:2px 10px;border-top-width:5px}.home:has(.prep) .tile .ic{width:28px;height:28px;border-radius:9px}.home:has(.prep) .tile .ic svg{width:18px;height:18px}.home:has(.prep) .tile .tt{font-size:22px}.home:has(.prep) .tile .mapbtn.big{padding:8px 14px}.home:has(.prep)~.home-admin{margin-top:8px}}
+.lbs+.hint+.lbs,.empty+.lbs{margin-top:16px}
+.lb.o{--c:var(--danger)}
+.ogn{align-items:center}.ogn .num{min-width:24px;text-align:center;font-weight:800}.ogn .btn{min-width:42px;min-height:38px;font-size:18px}
 .prep-when{margin:0 0 10px;background:var(--orange-soft);color:var(--orange-ink);border:1px solid var(--orange);border-radius:12px;padding:9px 14px}
 .prep-goal{margin:0 0 12px;color:var(--muted)}
 .prep-goal b{color:var(--ink)}
@@ -395,8 +398,8 @@ var ls={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}
 var configured=CFG.SUPABASE_URL&&CFG.SUPABASE_URL.indexOf("INSERISCI")<0&&CFG.SUPABASE_ANON_KEY&&CFG.SUPABASE_ANON_KEY.indexOf("INSERISCI")<0&&window.supabase;
 var sb=configured?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
 
-var state={players:[],fines:[],sp:{coda:[],assenti:[]},spHist:[],cert:[],gare:[],gol:[],cla:null,tel:{},bday:[],compl:{},bdl:[]};
-var ui={section:"home",view:"",admin:false,telEdit:null,bdEdit:null,complErr:"",bdlErr:"",telErr:"",claErr:"",atab:"nuova",calErr:"",golErr:"",golOpen:null,calEdit:null,calConfirmRm:null,calAll:false,spRename:null,spConfirmRm:null,spErr:"",certErr:"",certConfirmRm:null,fPlayer:"",fStatus:"tutte",open:null,editId:null,confirmDel:null,renameP:null,login:false,loginErr:"",loading:true,loadErr:"",busy:false,toast:"",toastBad:false};
+var state={players:[],fines:[],sp:{coda:[],assenti:[]},spHist:[],cert:[],gare:[],gol:[],cla:null,tel:{},bday:[],compl:{},bdl:[],og:[]};
+var ui={section:"home",view:"",admin:false,telEdit:null,bdEdit:null,complErr:"",bdlErr:"",ogErr:"",telErr:"",claErr:"",atab:"nuova",calErr:"",golErr:"",golOpen:null,calEdit:null,calConfirmRm:null,calAll:false,spRename:null,spConfirmRm:null,spErr:"",certErr:"",certConfirmRm:null,fPlayer:"",fStatus:"tutte",open:null,editId:null,confirmDel:null,renameP:null,login:false,loginErr:"",loading:true,loadErr:"",busy:false,toast:"",toastBad:false};
 // sections live in the URL hash (#multe, #spogliatoi, #certificati, #account) so the phone's back button returns home
 var SECTIONS={multe:["giocatori","cronologia","regolamento"],spogliatoi:["turni"],certificati:["elenco"],calendario:["gare","marcatori"],classifica:["tabella"],compleanni:["elenco"],preparazione:["g1","g2","g3","g4"],account:["password"]};
 // winter training: tile and page disappear by themselves after this day (last day included)
@@ -435,7 +438,8 @@ function load(){
     loadClassifica(),
     loadTel(),
     loadBday(),
-    loadBdl()
+    loadBdl(),
+    loadOg()
   ]).then(function(res){
     if(res[0].error)throw res[0].error;if(res[1].error)throw res[1].error;
     state.players=res[0].data.map(function(r){return r.nome});
@@ -482,6 +486,18 @@ function loadGare(){
     if(res[1].error){state.gol=[];ui.golErr=res[1].error.message||"errore"}else{state.gol=res[1].data||[];ui.golErr=""}
   }).catch(function(e){ui.calErr=(e&&e.message)||"errore di rete"});
 }
+// own goals by our players: one total per player, not linked to the matches
+function loadOg(){
+  return sb.from("autogol").select("nome,numero").order("nome").then(function(r){
+    if(r.error)throw r.error;state.og=r.data||[];ui.ogErr="";
+  }).catch(function(e){state.og=[];ui.ogErr=(e&&e.message)||"errore di rete"});
+}
+function ogCount(n){var r=state.og.filter(function(x){return x.nome===n})[0];return r?r.numero:0}
+function ogSet(n,v){
+  if(v>99)return;
+  if(v<1)return run(sb.from("autogol").delete().eq("nome",n),"Autogol di "+n+" tolto.");
+  run(sb.from("autogol").upsert({nome:n,numero:v,updated_at:new Date().toISOString()}),n+": "+v+" autogol.");
+}
 function golOf(id){return state.gol.filter(function(x){return x.gara_id===id}).sort(function(a,b){return a.ordine-b.ordine})}
 function scorersLine(g){
   var gs=golOf(g.id);if(!gs.length)return"";
@@ -495,10 +511,13 @@ function scorersLine(g){
 function roster(){
   var names=state.cert.map(function(c){return c.nome});
   state.gol.forEach(function(x){[x.marcatore,x.assist].forEach(function(n){if(n&&names.indexOf(n)<0)names.push(n)})});
+  state.og.forEach(function(x){if(names.indexOf(x.nome)<0)names.push(x.nome)});
   return names.sort(function(a,b){return a.localeCompare(b,"it")});
 }
 function leaderboard(key){
-  var m={};state.gol.forEach(function(x){var n=x[key];if(n)m[n]=(m[n]||0)+1});
+  var m={};
+  if(key==="og")state.og.forEach(function(x){m[x.nome]=x.numero});
+  else state.gol.forEach(function(x){var n=x[key];if(n)m[n]=(m[n]||0)+1});
   var rows=Object.keys(m).map(function(n){return{n:n,c:m[n]}}).sort(function(a,b){return b.c-a.c||a.n.localeCompare(b.n,"it")});
   var rank=0,prev=null;rows.forEach(function(r,i){if(r.c!==prev){rank=i+1;prev=r.c}r.rank=rank});
   return rows;
@@ -979,16 +998,24 @@ function viewCal(){
 function viewScorers(){
   if(ui.calErr)return calUnavailable();
   if(ui.golErr)return'<div class="empty"><strong>Marcatori non disponibili</strong>Non riesco a leggere i marcatori ('+esc(ui.golErr)+').</div>';
-  if(!state.gol.length)return'<div class="empty"><strong>Nessun gol registrato</strong>Le classifiche compaiono quando il capitano inserisce i marcatori delle gare.</div>';
   function board(cls,title,key,unit){
     var rows=leaderboard(key),max=rows.length?rows[0].c:1;
     return'<section class="lb '+cls+'"><h2><i></i>'+title+'</h2>'+(rows.length?rows.map(function(r){
       return'<div class="lr'+(r.rank===1?" top":"")+'"><span class="rk num">'+r.rank+'</span><span class="nm">'+esc(r.n)+'</span><span class="ct num">'+r.c+'</span><span class="lbar"><i style="width:'+Math.max(6,r.c/max*100)+'%"></i></span></div>';
     }).join(""):'<p class="hint">Ancora nessun '+unit+'.</p>')+'</section>';
   }
+  var og=(ui.ogErr?"":'<div class="lbs">'+board("o","Autogol","og","autogol")+'</div>')+(ui.admin?ogEditor():"");
+  if(!state.gol.length)return'<div class="empty"><strong>Nessun gol registrato</strong>Le classifiche compaiono quando il capitano inserisce i marcatori delle gare.</div>'+og;
   var tot=state.gol.length,auto=state.gol.filter(function(x){return!x.marcatore}).length,withAss=state.gol.filter(function(x){return x.assist}).length;
   return'<div class="lbs">'+board("g","Marcatori","marcatore","gol")+board("a","Assist","assist","assist")+'</div>'+
-    '<p class="hint">'+tot+' gol registrati'+(auto?', di cui '+auto+(auto===1?' autogol avversario (non conta':' autogol avversari (non contano')+' in classifica)':'')+' · '+withAss+' con assist. A pari numero la posizione è la stessa.</p>';
+    '<p class="hint">'+tot+' gol registrati'+(auto?', di cui '+auto+(auto===1?' autogol avversario (non conta':' autogol avversari (non contano')+' in classifica)':'')+' · '+withAss+' con assist. A pari numero la posizione è la stessa.</p>'+og;
+}
+function ogEditor(){
+  if(ui.ogErr)return'<p class="hint">Per segnare gli autogol esegui prima lo script autogol nell’SQL Editor di Supabase.</p>';
+  var dis=ui.busy?" disabled":"";
+  return'<div class="card" style="margin-top:14px"><h2>Segna autogol</h2><div class="row"><select id="og-nome" aria-label="Chi ha fatto autogol" style="flex:1 1 180px;width:auto"><option value="">— giocatore —</option>'+roster().map(function(n){return'<option>'+esc(n)+'</option>'}).join("")+'</select><button type="button" class="btn primary" data-act="ogAdd"'+dis+'>Aggiungi autogol</button></div>'+
+    leaderboard("og").map(function(r){return'<div class="afine"><b>'+esc(r.n)+'</b><div class="acts ogn"><button type="button" class="btn sm" data-act="ogStep" data-p="'+esc(r.n)+'" data-d="-1" aria-label="Togli un autogol a '+esc(r.n)+'"'+dis+'>−</button><span class="num">'+r.c+'</span><button type="button" class="btn sm" data-act="ogStep" data-p="'+esc(r.n)+'" data-d="1" aria-label="Aggiungi un autogol a '+esc(r.n)+'"'+dis+'>+</button></div></div>'}).join("")+
+    '<p class="hint">Si segna solo chi e quanti, senza la partita. Con “−” si corregge: a zero il giocatore esce dall’elenco.</p></div>';
 }
 function golEditor(g){
   var gs=golOf(g.id),names=roster(),dis=ui.busy?" disabled":"",n=g.gol_gan;
@@ -1211,6 +1238,8 @@ root.addEventListener("click",function(e){
     case"paid":if(f)run(sb.from("multe").update({saldata:!f.paid,data_saldo:f.paid?null:today()}).eq("id",id),f.paid?"Segnata come non saldata.":"Multa saldata.");break;
     case"double":if(f&&!f.doubled)run(sb.from("multe").update({importo:f.amount*2,raddoppiata:true}).eq("id",id),"Importo raddoppiato (art. 22).");break;
     case"prepTog":prepToggle(el.dataset.g,+el.dataset.i);render();var pb=$("#prep-"+el.dataset.i);if(pb)pb.focus({preventScroll:true});break;
+    case"ogAdd":var on=$("#og-nome").value;if(!on){toast("Scegli il giocatore.",true);break}ogSet(on,ogCount(on)+1);break;
+    case"ogStep":ogSet(el.dataset.p,ogCount(el.dataset.p)+(+el.dataset.d));break;
     case"bdEdit":ui.bdEdit=el.dataset.p;ui.telEdit=null;ui.renameP=null;render();var be=$("#pl-bd-edit");if(be)be.focus();break;
     case"bdNo":ui.bdEdit=null;render();break;
     case"bdOk":var bp=el.dataset.p,bv=clean($("#pl-bd-edit").value);saveBday(bp,bv).then(function(ok){if(ok){ui.bdEdit=null;render()}});break;
