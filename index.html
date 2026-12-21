@@ -740,7 +740,7 @@ var PREP={
 };
 function viewPrep(){
   var d=PREP[ui.view]||PREP.g1;
-  return'<p class="prep-when">📅 L’allenatore consiglia di farlo <b>'+d.when+'</b></p><p class="prep-goal"><b>Corsa nel parco.</b> '+d.goal+'</p><ol class="preplist">'+d.steps.map(function(x,i){
+  return'<p class="prep-when">📅 Massi consiglia di farlo <b>'+d.when+'</b></p><p class="prep-goal"><b>Corsa nel parco.</b> '+d.goal+'</p><ol class="preplist">'+d.steps.map(function(x,i){
     return'<li class="card"><div class="ph"><span class="pn">'+(i+1)+'</span><h2>'+x[0]+'</h2>'+(x[1]?'<span class="pt">'+x[1]+'</span>':'')+'</div><ul>'+x[2].map(function(t){return'<li>'+t+'</li>'}).join("")+'</ul>'+(x[3]?'<p class="pnote">'+x[3]+'</p>':'')+'</li>';
   }).join("")+'</ol>';
 }
