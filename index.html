@@ -123,6 +123,7 @@ button{cursor:pointer}
 .home .tile.prep .tl,.home .tile.prep .tl b,.home .tile.prep .go{color:#1f1200}
 .home .tile.prep .tl{min-height:0}
 @media (max-width:760px){.home:has(.prep){gap:6px;margin-top:10px}.home:has(.prep) .tile{padding:5px 14px;gap:2px 10px;border-top-width:5px}.home:has(.prep) .tile .ic{width:28px;height:28px;border-radius:9px}.home:has(.prep) .tile .ic svg{width:18px;height:18px}.home:has(.prep) .tile .tt{font-size:22px}.home:has(.prep) .tile .mapbtn.big{padding:8px 14px}.home:has(.prep)~.home-admin{margin-top:8px}}
+.prep-when{margin:0 0 10px;background:var(--orange-soft);color:var(--orange-ink);border:1px solid var(--orange);border-radius:12px;padding:9px 14px}
 .prep-goal{margin:0 0 12px;color:var(--muted)}
 .prep-goal b{color:var(--ink)}
 .preplist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px}
@@ -716,22 +717,22 @@ function iosModal(){
 }
 /* ---------- winter training (from the coach's PDF) ---------- */
 var PREP={
-  g1:{goal:"Tenuta, mobilità, cambi di direzione senza stress.",steps:[
+  g1:{when:"lunedì 28 dicembre",goal:"Tenuta, mobilità, cambi di direzione senza stress.",steps:[
     ["Riscaldamento smart","15 min",["Corsa leggera","Mobilità anche, caviglie, spalle","Skip basso + calciata morbida"]],
     ["Corsa fartlek in progressione","20 min",["20 ripetute: 40 secondi lenti + 20 secondi veloci"]],
     ["Corsa ad andatura normale","10 min",["Andatura personale"]],
     ["Stretching finale","5 min",["Quadricipiti","Flessori","Polpacci"]]]},
-  g2:{goal:"Versione leggera & smart.",steps:[
+  g2:{when:"martedì 29 dicembre",goal:"Versione leggera & smart.",steps:[
     ["Riscaldamento dinamico","15 min",["Corsa leggera","Mobilità anche, ginocchia, caviglie","Skip basso + calciata morbida","Aperture laterali"]],
     ["Sprint progressivo","20 min",["4×100 m in accelerazione al 60–70%","2×20 m in progressione fluida","Recupero completo tra le ripetute"]],
     ["Pliometria leggera","10 min",["Salti laterali 2×10","Balzi piccoli frontali 2×6","Mini-salti reattivi 2×8: piedi paralleli alle spalle, saltelli verticali"]],
     ["Resistenza sulla lunga distanza","",["5 min di corsa continua a ritmo medio","2 min di corsa all’80%","2 min di corsa continua a ritmo medio","1 min di corsa al 90%"],"Nessun riposo tra un ritmo e l’altro."]]},
-  g3:{goal:"Versione leggera & smart.",steps:[
+  g3:{when:"lunedì 4 gennaio",goal:"Versione leggera & smart.",steps:[
     ["Riscaldamento dinamico","15 min",["Corsa leggera","Mobilità anche, ginocchia, caviglie","Skip basso + calciata morbida","Aperture laterali"]],
     ["Corsa fartlek in progressione","20 min",["20 ripetute: 40 secondi lenti + 20 secondi veloci"]],
     ["Addominali e dorsali","",["2×20 piegamenti","2×20 addominali sdraiati","2×20 dorsali sdraiati","2×20 addominali a barchetta"]],
     ["Stretching finale","5 min",["Quadricipiti","Flessori","Polpacci"]]]},
-  g4:{goal:"Versione leggera & smart.",steps:[
+  g4:{when:"martedì 5 gennaio",goal:"Versione leggera & smart.",steps:[
     ["Riscaldamento dinamico","15 min",["Corsa leggera","Mobilità anche, ginocchia, caviglie","Skip basso + calciata morbida","Aperture laterali"]],
     ["Corsa alternata con cambi di direzione","10 min",["30 m lenti + 30 m veloci, di continuo per 10 min","Almeno 3 cambi di direzione in ogni tratto veloce"]],
     ["Forza","10 min",["20×2 squat","20×2 allungo della gamba in avanti, con carico sulla stessa","20×2 allungo/apertura laterale della gamba, con carico sulla stessa"],"Riposo di 1 min tra le 3 serie."],
@@ -739,7 +740,7 @@ var PREP={
 };
 function viewPrep(){
   var d=PREP[ui.view]||PREP.g1;
-  return'<p class="prep-goal"><b>Corsa nel parco.</b> '+d.goal+'</p><ol class="preplist">'+d.steps.map(function(x,i){
+  return'<p class="prep-when">📅 L’allenatore consiglia di farlo <b>'+d.when+'</b></p><p class="prep-goal"><b>Corsa nel parco.</b> '+d.goal+'</p><ol class="preplist">'+d.steps.map(function(x,i){
     return'<li class="card"><div class="ph"><span class="pn">'+(i+1)+'</span><h2>'+x[0]+'</h2>'+(x[1]?'<span class="pt">'+x[1]+'</span>':'')+'</div><ul>'+x[2].map(function(t){return'<li>'+t+'</li>'}).join("")+'</ul>'+(x[3]?'<p class="pnote">'+x[3]+'</p>':'')+'</li>';
   }).join("")+'</ol>';
 }
@@ -756,7 +757,7 @@ function viewHome(){
   var us=claUs(),claL=wait||(ui.claErr?"Classifica non disponibile":(us?'<b>'+us.pos+'° posto</b> · '+us.pt+' punti in '+us.g+' gare':"Classifica del Girone D"));
   function tile(s,cls,label,line,extra){return'<div class="tile '+cls+'" role="button" tabindex="0" data-act="go" data-s="'+s+'"><span class="ic">'+ICONS[s]+'</span><span class="tt">'+label+'</span><span class="tl">'+line+'</span>'+(extra||'')+'<span class="go">Apri →</span></div>'}
   var calMaps=!wait&&ng&&ng.indirizzo?'<span class="tmap"><a class="mapbtn big" href="'+mapsUrl(ng)+'" target="_blank" rel="noopener">'+PIN+'Apri in Maps · '+(ng.casa?'campo di casa':esc(ng.campo||ng.avversario))+'</a></span>':'';
-  return'<nav class="home" aria-label="Sezioni">'+installButton()+bdayBanner()+(prepOn()?tile("preparazione","prep","Preparazione invernale",'<b>4 allenamenti</b> in autonomia · fino al 7 gen'):"")+tile("calendario","cal","Calendario gare",calL,calMaps)+tile("classifica","cla","Classifica",claL)+tile("multe","",'Multe',multeL)+tile("spogliatoi","sp","Spogliatoi",spL)+tile("certificati","cert","Certificati medici",certL)+tile("compleanni","bd","Compleanni",bdL)+'</nav>'+
+  return'<nav class="home" aria-label="Sezioni">'+installButton()+bdayBanner()+(prepOn()?tile("preparazione","prep","Preparazione invernale",'Consigliata il <b>28 e 29 dic</b>, <b>4 e 5 gen</b>'):"")+tile("calendario","cal","Calendario gare",calL,calMaps)+tile("classifica","cla","Classifica",claL)+tile("multe","",'Multe',multeL)+tile("spogliatoi","sp","Spogliatoi",spL)+tile("certificati","cert","Certificati medici",certL)+tile("compleanni","bd","Compleanni",bdL)+'</nav>'+
     (ui.admin?'<div class="home-admin">Sei entrato come admin.<button class="btn sm" data-act="go" data-s="account">Cambia password</button></div>':'');
 }
 function strip(){
@@ -778,7 +779,7 @@ function payBox(){
   return'<section class="paybox" aria-label="Pagamento multe"><div class="txt"><b>Paga la tua multa</b>Versa l’importo nella colletta Satispay della squadra e <strong>scrivi il tuo nome nel messaggio</strong>. Il capitano la segnerà come saldata.</div>'+payLink("Paga con Satispay")+'</section>';
 }
 function tabs(){
-  var LABELS={multe:[["giocatori","Per giocatore"],["cronologia","Cronologia"],["regolamento","Regolamento"]],spogliatoi:[["turni","Turni"]],certificati:[["elenco","Elenco"]],calendario:[["gare","Gare"],["marcatori","Marcatori"]],preparazione:[["g1","Giorno 1"],["g2","Giorno 2"],["g3","Giorno 3"],["g4","Giorno 4"]]};
+  var LABELS={multe:[["giocatori","Per giocatore"],["cronologia","Cronologia"],["regolamento","Regolamento"]],spogliatoi:[["turni","Turni"]],certificati:[["elenco","Elenco"]],calendario:[["gare","Gare"],["marcatori","Marcatori"]],preparazione:[["g1","Giorno 1 · 28 dic"],["g2","Giorno 2 · 29 dic"],["g3","Giorno 3 · 4 gen"],["g4","Giorno 4 · 5 gen"]]};
   var items=(LABELS[ui.section]||[]).slice();
   if(ui.admin&&LABELS[ui.section]&&ui.section!=="preparazione")items.push(["gestione","Gestione"]);
   if(items.length<2)return'<div style="height:14px"></div>';
