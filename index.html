@@ -133,6 +133,15 @@ button{cursor:pointer}
 .preplist .pt{flex:none;font-weight:700;font-size:14px;color:var(--green-ink);background:var(--ok-soft);border-radius:99px;padding:3px 10px}
 .preplist ul{margin:10px 0 0;padding-left:20px}
 .preplist ul li{margin:4px 0}
+.preplist>li{display:flex;flex-direction:column}
+.preplist .pck{width:100%;margin-top:14px;padding:11px;font-weight:700}
+.preplist .fatto{border-color:var(--green);background:var(--ok-soft)}
+.preplist .fatto .pn,.preplist .fatto .pck{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.preplist .fatto .pt{background:var(--surface)}
+.prep-prog{margin:0 0 10px}
+.prep-prog .pbar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:5px}
+.prep-prog .pbar i{display:block;height:100%;background:var(--green)}
+.prep-prog.ok b{color:var(--green-ink)}
 .preplist .pnote{margin:10px 0 0;font-weight:600;font-size:14px;color:var(--orange-ink)}
 .tile.bd{border-top-color:var(--orange)}
 .tile.bd .ic{background:var(--orange-soft);color:var(--orange-ink)}
@@ -738,11 +747,26 @@ var PREP={
     ["Forza","10 min",["20×2 squat","20×2 allungo della gamba in avanti, con carico sulla stessa","20×2 allungo/apertura laterale della gamba, con carico sulla stessa"],"Riposo di 1 min tra le 3 serie."],
     ["Resistenza sulla lunga distanza","",["2×1000 m, tempo di percorrenza 4:30 min"]]]}
 };
+// ticked activities live only in this phone's browser: {"g1":[0,2],...}
+var prepFatti=(function(){try{var v=JSON.parse(ls.get("gan-prep")||"{}");return v&&typeof v==="object"?v:{}}catch(e){return{}}})();
+function prepList(g){return Array.isArray(prepFatti[g])?prepFatti[g]:[]}
+function prepDone(g){var l=prepList(g);return PREP[g].steps.every(function(_,i){return l.indexOf(i)>=0})}
+function prepToggle(g,i){
+  var l=prepList(g).slice(),k=l.indexOf(i);if(k>=0)l.splice(k,1);else l.push(i);
+  prepFatti[g]=l;ls.set("gan-prep",JSON.stringify(prepFatti));
+}
+function prepLine(){
+  var n=Object.keys(PREP).filter(prepDone).length;
+  if(n===4)return'<b>Completata! 💪</b> 4 allenamenti su 4';
+  return n?'Fatti <b>'+n+' di 4</b> · 28 e 29 dic, 4 e 5 gen':'Consigliata il <b>28 e 29 dic</b>, <b>4 e 5 gen</b>';
+}
 function viewPrep(){
-  var d=PREP[ui.view]||PREP.g1;
-  return'<p class="prep-when">📅 Massi consiglia di farlo <b>'+d.when+'</b></p><p class="prep-goal"><b>Corsa nel parco.</b> '+d.goal+'</p><ol class="preplist">'+d.steps.map(function(x,i){
-    return'<li class="card"><div class="ph"><span class="pn">'+(i+1)+'</span><h2>'+x[0]+'</h2>'+(x[1]?'<span class="pt">'+x[1]+'</span>':'')+'</div><ul>'+x[2].map(function(t){return'<li>'+t+'</li>'}).join("")+'</ul>'+(x[3]?'<p class="pnote">'+x[3]+'</p>':'')+'</li>';
-  }).join("")+'</ol>';
+  var g=PREP[ui.view]?ui.view:"g1",d=PREP[g],fatti=prepList(g),nf=d.steps.filter(function(_,i){return fatti.indexOf(i)>=0}).length,tot=d.steps.length;
+  return'<p class="prep-when">📅 Massi consiglia di farlo <b>'+d.when+'</b></p><div class="prep-prog'+(nf===tot?' ok':'')+'" role="status"><b>'+(nf===tot?'Allenamento completato! 💪':nf+' di '+tot+' attività fatte')+'</b><div class="pbar"><i style="width:'+(nf/tot*100)+'%"></i></div></div><p class="prep-goal"><b>Corsa nel parco.</b> '+d.goal+'</p><ol class="preplist">'+d.steps.map(function(x,i){
+    var ok=fatti.indexOf(i)>=0;
+    return'<li class="card'+(ok?' fatto':'')+'"><div class="ph"><span class="pn">'+(ok?'✓':i+1)+'</span><h2>'+x[0]+'</h2>'+(x[1]?'<span class="pt">'+x[1]+'</span>':'')+'</div><ul>'+x[2].map(function(t){return'<li>'+t+'</li>'}).join("")+'</ul>'+(x[3]?'<p class="pnote">'+x[3]+'</p>':'')+
+      '<button type="button" class="btn pck" id="prep-'+i+'" data-act="prepTog" data-g="'+g+'" data-i="'+i+'" aria-pressed="'+ok+'" aria-label="'+x[0]+': fatto">'+(ok?'✓ Fatto':'Segna come fatto')+'</button></li>';
+  }).join("")+'</ol><p class="hint">Le spunte restano solo su questo telefono: le vedi solo tu.</p>';
 }
 function viewHome(){
   var wait=ui.loading?"Caricamento…":"";
@@ -757,7 +781,7 @@ function viewHome(){
   var us=claUs(),claL=wait||(ui.claErr?"Classifica non disponibile":(us?'<b>'+us.pos+'° posto</b> · '+us.pt+' punti in '+us.g+' gare':"Classifica del Girone D"));
   function tile(s,cls,label,line,extra){return'<div class="tile '+cls+'" role="button" tabindex="0" data-act="go" data-s="'+s+'"><span class="ic">'+ICONS[s]+'</span><span class="tt">'+label+'</span><span class="tl">'+line+'</span>'+(extra||'')+'<span class="go">Apri →</span></div>'}
   var calMaps=!wait&&ng&&ng.indirizzo?'<span class="tmap"><a class="mapbtn big" href="'+mapsUrl(ng)+'" target="_blank" rel="noopener">'+PIN+'Apri in Maps · '+(ng.casa?'campo di casa':esc(ng.campo||ng.avversario))+'</a></span>':'';
-  return'<nav class="home" aria-label="Sezioni">'+installButton()+bdayBanner()+(prepOn()?tile("preparazione","prep","Preparazione invernale",'Consigliata il <b>28 e 29 dic</b>, <b>4 e 5 gen</b>'):"")+tile("calendario","cal","Calendario gare",calL,calMaps)+tile("classifica","cla","Classifica",claL)+tile("multe","",'Multe',multeL)+tile("spogliatoi","sp","Spogliatoi",spL)+tile("certificati","cert","Certificati medici",certL)+tile("compleanni","bd","Compleanni",bdL)+'</nav>'+
+  return'<nav class="home" aria-label="Sezioni">'+installButton()+bdayBanner()+(prepOn()?tile("preparazione","prep","Preparazione invernale",prepLine()):"")+tile("calendario","cal","Calendario gare",calL,calMaps)+tile("classifica","cla","Classifica",claL)+tile("multe","",'Multe',multeL)+tile("spogliatoi","sp","Spogliatoi",spL)+tile("certificati","cert","Certificati medici",certL)+tile("compleanni","bd","Compleanni",bdL)+'</nav>'+
     (ui.admin?'<div class="home-admin">Sei entrato come admin.<button class="btn sm" data-act="go" data-s="account">Cambia password</button></div>':'');
 }
 function strip(){
@@ -783,7 +807,7 @@ function tabs(){
   var items=(LABELS[ui.section]||[]).slice();
   if(ui.admin&&LABELS[ui.section]&&ui.section!=="preparazione")items.push(["gestione","Gestione"]);
   if(items.length<2)return'<div style="height:14px"></div>';
-  return'<nav class="tabs" role="tablist">'+items.map(function(i){return'<button class="tab'+(i[0]==="gestione"?" mgmt":"")+'" role="tab" aria-selected="'+(ui.view===i[0])+'" data-act="view" data-v="'+i[0]+'">'+i[1]+'</button>'}).join("")+'</nav>';
+  return'<nav class="tabs" role="tablist">'+items.map(function(i){return'<button class="tab'+(i[0]==="gestione"?" mgmt":"")+'" role="tab" aria-selected="'+(ui.view===i[0])+'" data-act="view" data-v="'+i[0]+'">'+(ui.section==="preparazione"&&prepDone(i[0])?'✓ ':'')+i[1]+'</button>'}).join("")+'</nav>';
 }
 function emptyBox(){
   return'<div class="empty"><strong>Nessuna multa, per ora</strong>Quando il capitano registra una multa, qui compaiono i totali di ogni giocatore.'+(ui.admin?'<div style="margin-top:12px"><button class="btn accent" data-act="view" data-v="gestione">Aggiungi la prima multa</button></div>':'')+'</div>';
@@ -1186,6 +1210,7 @@ root.addEventListener("click",function(e){
     case"del":ui.confirmDel=null;run(sb.from("multe").delete().eq("id",id),"Multa eliminata.");break;
     case"paid":if(f)run(sb.from("multe").update({saldata:!f.paid,data_saldo:f.paid?null:today()}).eq("id",id),f.paid?"Segnata come non saldata.":"Multa saldata.");break;
     case"double":if(f&&!f.doubled)run(sb.from("multe").update({importo:f.amount*2,raddoppiata:true}).eq("id",id),"Importo raddoppiato (art. 22).");break;
+    case"prepTog":prepToggle(el.dataset.g,+el.dataset.i);render();var pb=$("#prep-"+el.dataset.i);if(pb)pb.focus({preventScroll:true});break;
     case"bdEdit":ui.bdEdit=el.dataset.p;ui.telEdit=null;ui.renameP=null;render();var be=$("#pl-bd-edit");if(be)be.focus();break;
     case"bdNo":ui.bdEdit=null;render();break;
     case"bdOk":var bp=el.dataset.p,bv=clean($("#pl-bd-edit").value);saveBday(bp,bv).then(function(ok){if(ok){ui.bdEdit=null;render()}});break;
