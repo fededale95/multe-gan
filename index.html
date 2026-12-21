@@ -118,6 +118,21 @@ button{cursor:pointer}
 .tile .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--ok-soft);color:var(--green-ink)}
 .tile.sp .ic{background:var(--orange-soft);color:var(--orange-ink)}
 .tile.cert .ic{background:var(--danger-soft);color:var(--danger)}
+.home .tile.prep{grid-column:1/-1;background:var(--orange);border-color:var(--orange);color:#1f1200}
+.home .tile.prep .ic{background:#1f1200;color:var(--orange)}
+.home .tile.prep .tl,.home .tile.prep .tl b,.home .tile.prep .go{color:#1f1200}
+.home .tile.prep .tl{min-height:0}
+@media (max-width:760px){.home:has(.prep){gap:6px;margin-top:10px}.home:has(.prep) .tile{padding:5px 14px;gap:2px 10px;border-top-width:5px}.home:has(.prep) .tile .ic{width:28px;height:28px;border-radius:9px}.home:has(.prep) .tile .ic svg{width:18px;height:18px}.home:has(.prep) .tile .tt{font-size:22px}.home:has(.prep) .tile .mapbtn.big{padding:8px 14px}.home:has(.prep)~.home-admin{margin-top:8px}}
+.prep-goal{margin:0 0 12px;color:var(--muted)}
+.prep-goal b{color:var(--ink)}
+.preplist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px}
+.preplist .ph{display:flex;align-items:center;gap:10px}
+.preplist .ph h2{margin:0;flex:1;min-width:0;line-height:1.1}
+.preplist .pn{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--orange-soft);color:var(--orange-ink);font-family:var(--f-display);font-weight:800;font-size:19px}
+.preplist .pt{flex:none;font-weight:700;font-size:14px;color:var(--green-ink);background:var(--ok-soft);border-radius:99px;padding:3px 10px}
+.preplist ul{margin:10px 0 0;padding-left:20px}
+.preplist ul li{margin:4px 0}
+.preplist .pnote{margin:10px 0 0;font-weight:600;font-size:14px;color:var(--orange-ink)}
 .tile.bd{border-top-color:var(--orange)}
 .tile.bd .ic{background:var(--orange-soft);color:var(--orange-ink)}
 .bdrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px 8px 8px}
@@ -373,11 +388,14 @@ var sb=configured?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANO
 var state={players:[],fines:[],sp:{coda:[],assenti:[]},spHist:[],cert:[],gare:[],gol:[],cla:null,tel:{},bday:[],compl:{},bdl:[]};
 var ui={section:"home",view:"",admin:false,telEdit:null,bdEdit:null,complErr:"",bdlErr:"",telErr:"",claErr:"",atab:"nuova",calErr:"",golErr:"",golOpen:null,calEdit:null,calConfirmRm:null,calAll:false,spRename:null,spConfirmRm:null,spErr:"",certErr:"",certConfirmRm:null,fPlayer:"",fStatus:"tutte",open:null,editId:null,confirmDel:null,renameP:null,login:false,loginErr:"",loading:true,loadErr:"",busy:false,toast:"",toastBad:false};
 // sections live in the URL hash (#multe, #spogliatoi, #certificati, #account) so the phone's back button returns home
-var SECTIONS={multe:["giocatori","cronologia","regolamento"],spogliatoi:["turni"],certificati:["elenco"],calendario:["gare","marcatori"],classifica:["tabella"],compleanni:["elenco"],account:["password"]};
-var TITLES={multe:"Multe",spogliatoi:"Spogliatoi",certificati:"Certificati",calendario:"Calendario",classifica:"Classifica",compleanni:"Compleanni",account:"Account"};
+var SECTIONS={multe:["giocatori","cronologia","regolamento"],spogliatoi:["turni"],certificati:["elenco"],calendario:["gare","marcatori"],classifica:["tabella"],compleanni:["elenco"],preparazione:["g1","g2","g3","g4"],account:["password"]};
+// winter training: tile and page disappear by themselves after this day (last day included)
+var PREP_FINO="2027-01-07";
+function prepOn(){return today()<=PREP_FINO}
+var TITLES={multe:"Multe",spogliatoi:"Spogliatoi",certificati:"Certificati",calendario:"Calendario",classifica:"Classifica",compleanni:"Compleanni",preparazione:"Preparazione",account:"Account"};
 function readHash(){
   var h=(location.hash||"").replace("#","");
-  ui.section=SECTIONS[h]&&(h!=="account"||ui.admin)?h:"home";
+  ui.section=SECTIONS[h]&&(h!=="account"||ui.admin)&&(h!=="preparazione"||prepOn())?h:"home";
   var saved=ls.get("gan-view-"+ui.section);
   ui.view=ui.section==="home"?"":(SECTIONS[ui.section].indexOf(saved)>=0?saved:SECTIONS[ui.section][0]);
 }
@@ -665,6 +683,7 @@ var ICONS={
   spogliatoi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M12 3v18M2 21h20M9 11v2M15 11v2"/></svg>',
   classifica:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',
   calendario:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><circle cx="12" cy="16" r="2.5"/></svg>',
+  preparazione:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 6v12M17 6v12M4 9v6M20 9v6M7 12h10"/></svg>',
   compleanni:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"/><path d="M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0"/><path d="M12 12V8"/><path d="M12 5.5c.9-.8.9-1.7 0-2.5-.9.8-.9 1.7 0 2.5z"/></svg>',
   certificati:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg>'
 };
@@ -695,6 +714,35 @@ function iosModal(){
     '<li><span>Tocca <b>Aggiungi</b> in alto a destra. L’icona GAN Open C1 compare sulla Home.</span></li></ol>'+
     '<div class="row"><span class="spacer"></span><button class="btn primary" data-act="closeIos">Ho capito</button></div></div></div>';
 }
+/* ---------- winter training (from the coach's PDF) ---------- */
+var PREP={
+  g1:{goal:"Tenuta, mobilità, cambi di direzione senza stress.",steps:[
+    ["Riscaldamento smart","15 min",["Corsa leggera","Mobilità anche, caviglie, spalle","Skip basso + calciata morbida"]],
+    ["Corsa fartlek in progressione","20 min",["20 ripetute da 40 lenti + 20 veloce"]],
+    ["Corsa ad andatura normale","10 min",["Andatura personale"]],
+    ["Stretching finale","5 min",["Quadricipiti","Flessori","Polpacci"]]]},
+  g2:{goal:"Versione leggera & smart.",steps:[
+    ["Riscaldamento dinamico","15 min",["Corsa leggera","Mobilità anche, ginocchia, caviglie","Skip basso + calciata morbida","Aperture laterali"]],
+    ["Sprint progressivo","20 min",["4×100 m in accelerazione al 60–70%","2×20 m in progressione fluida","Recupero completo tra le ripetute"]],
+    ["Pliometria leggera","10 min",["Salti laterali 2×10","Balzi piccoli frontali 2×6","Mini-salti reattivi 2×8: piedi paralleli alle spalle, saltelli verticali"]],
+    ["Resistenza sulla lunga distanza","",["5 min di corsa continua a ritmo medio","2 min di corsa all’80%","2 min di corsa continua a ritmo medio","1 min di corsa al 90%"],"Nessun riposo tra un ritmo e l’altro."]]},
+  g3:{goal:"Versione leggera & smart.",steps:[
+    ["Riscaldamento dinamico","15 min",["Corsa leggera","Mobilità anche, ginocchia, caviglie","Skip basso + calciata morbida","Aperture laterali"]],
+    ["Corsa fartlek in progressione","20 min",["20 ripetute da 40 lenti + 20 veloce"]],
+    ["Addominali e dorsali","",["2×20 piegamenti","2×20 addominali sdraiati","2×20 dorsali sdraiati","2×20 addominali a barchetta"]],
+    ["Stretching finale","5 min",["Quadricipiti","Flessori","Polpacci"]]]},
+  g4:{goal:"Versione leggera & smart.",steps:[
+    ["Riscaldamento dinamico","15 min",["Corsa leggera","Mobilità anche, ginocchia, caviglie","Skip basso + calciata morbida","Aperture laterali"]],
+    ["Corsa alternata con cambi di direzione","10 min",["30 m lenti + 30 m veloci, di continuo per 10 min","Almeno 3 cambi di direzione in ogni tratto veloce"]],
+    ["Forza","10 min",["20×2 squat","20×2 allungo della gamba in avanti, con carico sulla stessa","20×2 allungo/apertura laterale della gamba, con carico sulla stessa"],"Riposo di 1 min tra le 3 serie."],
+    ["Resistenza sulla lunga distanza","",["2×1000 m, tempo di percorrenza 4:30 min"]]]}
+};
+function viewPrep(){
+  var d=PREP[ui.view]||PREP.g1;
+  return'<p class="prep-goal"><b>Corsa nel parco.</b> '+d.goal+'</p><ol class="preplist">'+d.steps.map(function(x,i){
+    return'<li class="card"><div class="ph"><span class="pn">'+(i+1)+'</span><h2>'+x[0]+'</h2>'+(x[1]?'<span class="pt">'+x[1]+'</span>':'')+'</div><ul>'+x[2].map(function(t){return'<li>'+t+'</li>'}).join("")+'</ul>'+(x[3]?'<p class="pnote">'+x[3]+'</p>':'')+'</li>';
+  }).join("")+'</ol>';
+}
 function viewHome(){
   var wait=ui.loading?"Caricamento…":"";
   var t=totals(),multeL=wait||(ui.loadErr?"Dati non disponibili":(t.due?'<b class="num">'+eur(t.due)+'</b> da incassare · '+t.n+(t.n===1?" multa":" multe"):(t.n?"Tutto saldato · "+t.n+(t.n===1?" multa":" multe"):"Nessuna multa registrata")));
@@ -708,7 +756,7 @@ function viewHome(){
   var us=claUs(),claL=wait||(ui.claErr?"Classifica non disponibile":(us?'<b>'+us.pos+'° posto</b> · '+us.pt+' punti in '+us.g+' gare':"Classifica del Girone D"));
   function tile(s,cls,label,line,extra){return'<div class="tile '+cls+'" role="button" tabindex="0" data-act="go" data-s="'+s+'"><span class="ic">'+ICONS[s]+'</span><span class="tt">'+label+'</span><span class="tl">'+line+'</span>'+(extra||'')+'<span class="go">Apri →</span></div>'}
   var calMaps=!wait&&ng&&ng.indirizzo?'<span class="tmap"><a class="mapbtn big" href="'+mapsUrl(ng)+'" target="_blank" rel="noopener">'+PIN+'Apri in Maps · '+(ng.casa?'campo di casa':esc(ng.campo||ng.avversario))+'</a></span>':'';
-  return'<nav class="home" aria-label="Sezioni">'+installButton()+bdayBanner()+tile("calendario","cal","Calendario gare",calL,calMaps)+tile("classifica","cla","Classifica",claL)+tile("multe","",'Multe',multeL)+tile("spogliatoi","sp","Spogliatoi",spL)+tile("certificati","cert","Certificati medici",certL)+tile("compleanni","bd","Compleanni",bdL)+'</nav>'+
+  return'<nav class="home" aria-label="Sezioni">'+installButton()+bdayBanner()+(prepOn()?tile("preparazione","prep","Preparazione invernale",'<b>4 allenamenti</b> in autonomia · fino al 7 gen'):"")+tile("calendario","cal","Calendario gare",calL,calMaps)+tile("classifica","cla","Classifica",claL)+tile("multe","",'Multe',multeL)+tile("spogliatoi","sp","Spogliatoi",spL)+tile("certificati","cert","Certificati medici",certL)+tile("compleanni","bd","Compleanni",bdL)+'</nav>'+
     (ui.admin?'<div class="home-admin">Sei entrato come admin.<button class="btn sm" data-act="go" data-s="account">Cambia password</button></div>':'');
 }
 function strip(){
@@ -730,9 +778,9 @@ function payBox(){
   return'<section class="paybox" aria-label="Pagamento multe"><div class="txt"><b>Paga la tua multa</b>Versa l’importo nella colletta Satispay della squadra e <strong>scrivi il tuo nome nel messaggio</strong>. Il capitano la segnerà come saldata.</div>'+payLink("Paga con Satispay")+'</section>';
 }
 function tabs(){
-  var LABELS={multe:[["giocatori","Per giocatore"],["cronologia","Cronologia"],["regolamento","Regolamento"]],spogliatoi:[["turni","Turni"]],certificati:[["elenco","Elenco"]],calendario:[["gare","Gare"],["marcatori","Marcatori"]]};
+  var LABELS={multe:[["giocatori","Per giocatore"],["cronologia","Cronologia"],["regolamento","Regolamento"]],spogliatoi:[["turni","Turni"]],certificati:[["elenco","Elenco"]],calendario:[["gare","Gare"],["marcatori","Marcatori"]],preparazione:[["g1","Giorno 1"],["g2","Giorno 2"],["g3","Giorno 3"],["g4","Giorno 4"]]};
   var items=(LABELS[ui.section]||[]).slice();
-  if(ui.admin&&LABELS[ui.section])items.push(["gestione","Gestione"]);
+  if(ui.admin&&LABELS[ui.section]&&ui.section!=="preparazione")items.push(["gestione","Gestione"]);
   if(items.length<2)return'<div style="height:14px"></div>';
   return'<nav class="tabs" role="tablist">'+items.map(function(i){return'<button class="tab'+(i[0]==="gestione"?" mgmt":"")+'" role="tab" aria-selected="'+(ui.view===i[0])+'" data-act="view" data-v="'+i[0]+'">'+i[1]+'</button>'}).join("")+'</nav>';
 }
@@ -1082,10 +1130,11 @@ function loginModal(){
 
 function render(){
   if(ui.view==="gestione"&&!ui.admin)ui.view=SECTIONS[ui.section][0];
-  if(ui.section==="account"&&!ui.admin){ui.section="home";ui.view=""}
+  if((ui.section==="account"&&!ui.admin)||(ui.section==="preparazione"&&!prepOn())){ui.section="home";ui.view=""}
   var s=ui.section,v=ui.view,mg=v==="gestione",body;
   if(s==="home")body=viewHome();
   else if(s==="multe"&&v==="regolamento")body=viewRules();
+  else if(s==="preparazione")body=viewPrep();
   else if((body=statusBox())){}
   else if(s==="multe")body=mg?viewAdmin():v==="cronologia"?viewChrono():viewPlayers();
   else if(s==="spogliatoi")body=mg?adminSp():viewSp();
@@ -1244,7 +1293,7 @@ root.addEventListener("submit",function(e){
     sb.auth.signInWithPassword({email:email,password:p}).then(function(r){
       ui.busy=false;
       if(r.error){ui.loginErr=/invalid/i.test(r.error.message)?"Nome utente o password non corretti.":"Accesso non riuscito: "+r.error.message;render();return}
-      ui.admin=true;ui.login=false;if(ui.section!=="home"&&ui.section!=="account")ui.view="gestione";render();loadTel().then(render);
+      ui.admin=true;ui.login=false;if(ui.section!=="home"&&ui.section!=="account"&&ui.section!=="preparazione")ui.view="gestione";render();loadTel().then(render);
     });
   }
   else if(id==="fine-form"){
