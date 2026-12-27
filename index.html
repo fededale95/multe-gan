@@ -126,6 +126,13 @@ button{cursor:pointer}
 .lbs+.hint+.lbs,.empty+.lbs{margin-top:16px}
 .lb.o{--c:var(--danger)}
 .ogn{align-items:center}.ogn .num{min-width:24px;text-align:center;font-weight:800}.ogn .btn{min-width:42px;min-height:38px;font-size:18px}
+.song{margin-top:12px;background:var(--orange-soft);border:1px solid var(--orange);border-radius:12px;padding:12px}
+.song-t{font-size:14px;color:var(--orange-ink);margin-bottom:10px}
+.song .btn{width:100%;padding:12px;font-size:16px}
+.song-b{display:flex;align-items:center;gap:10px;margin-top:10px}
+.song-b input[type=range]{flex:1;min-width:0;height:28px;margin:0;padding:0;border:0;background:transparent;accent-color:var(--orange)}
+.song-b .num{font-size:13px;font-variant-numeric:tabular-nums;color:var(--orange-ink);white-space:nowrap}
+.song-d{display:inline-block;margin-top:6px;padding:4px 0;font-size:13px;font-weight:600;color:var(--orange-ink)}
 .prep-when{margin:0 0 10px;background:var(--orange-soft);color:var(--orange-ink);border:1px solid var(--orange);border-radius:12px;padding:9px 14px}
 .prep-goal{margin:0 0 12px;color:var(--muted)}
 .prep-goal b{color:var(--ink)}
@@ -747,7 +754,7 @@ function iosModal(){
 var PREP={
   g1:{when:"lunedì 28 dicembre",goal:"Tenuta, mobilità, cambi di direzione senza stress.",steps:[
     ["Riscaldamento smart","15 min",["Corsa leggera","Mobilità anche, caviglie, spalle","Skip basso + calciata morbida"]],
-    ["Corsa fartlek in progressione","20 min",["20 ripetute: 40 secondi lenti + 20 secondi veloci"]],
+    ["Corsa fartlek in progressione","20 min",["20 ripetute: 40 secondi lenti + 20 secondi veloci"],"",true],
     ["Corsa ad andatura normale","10 min",["Andatura personale"]],
     ["Stretching finale","5 min",["Quadricipiti","Flessori","Polpacci"]]]},
   g2:{when:"martedì 29 dicembre",goal:"Versione leggera & smart.",steps:[
@@ -757,7 +764,7 @@ var PREP={
     ["Resistenza sulla lunga distanza","",["5 min di corsa continua a ritmo medio","2 min di corsa all’80%","2 min di corsa continua a ritmo medio","1 min di corsa al 90%"],"Nessun riposo tra un ritmo e l’altro."]]},
   g3:{when:"lunedì 4 gennaio",goal:"Versione leggera & smart.",steps:[
     ["Riscaldamento dinamico","15 min",["Corsa leggera","Mobilità anche, ginocchia, caviglie","Skip basso + calciata morbida","Aperture laterali"]],
-    ["Corsa fartlek in progressione","20 min",["20 ripetute: 40 secondi lenti + 20 secondi veloci"]],
+    ["Corsa fartlek in progressione","20 min",["20 ripetute: 40 secondi lenti + 20 secondi veloci"],"",true],
     ["Addominali e dorsali","",["2×20 piegamenti","2×20 addominali sdraiati","2×20 dorsali sdraiati","2×20 addominali a barchetta"]],
     ["Stretching finale","5 min",["Quadricipiti","Flessori","Polpacci"]]]},
   g4:{when:"martedì 5 gennaio",goal:"Versione leggera & smart.",steps:[
@@ -779,11 +786,46 @@ function prepLine(){
   if(n===4)return'<b>Completata! 💪</b> 4 allenamenti su 4';
   return n?'Fatti <b>'+n+' di 4</b> · 28 e 29 dic, 4 e 5 gen':'Consigliata il <b>28 e 29 dic</b>, <b>4 e 5 gen</b>';
 }
+// fartlek track: the Audio object lives outside the page, so ticking an activity or changing day never stops it
+var SONG={src:"audio/fartlek-20-minuti.mp3",title:"Teo segna!",sub:"Fartlek 20 min col sergente",len:1200};
+var song=null,songWait=false;
+function mmss(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}
+function songLen(){return song&&isFinite(song.duration)&&song.duration>0?song.duration:SONG.len}
+function songOn(){return!!song&&!song.paused&&!song.ended}
+function songSync(){
+  var b=$("#song-btn");if(!b)return;
+  var on=songOn(),t=song?song.currentTime:0,r=$("#song-pos");
+  b.textContent=on?(songWait?"Carico…":"❚❚ Pausa"):t>0&&!song.ended?"▶ Riprendi":"▶ Fai partire";
+  r.max=Math.floor(songLen());r.value=Math.floor(t);r.setAttribute("aria-valuetext",mmss(t));
+  $("#song-time").textContent=mmss(t)+" / "+mmss(songLen());
+}
+function songToggle(){
+  if(!song){
+    song=new Audio();song.preload="none";song.src=SONG.src;
+    ["play","pause","ended","timeupdate","loadedmetadata","seeked"].forEach(function(n){song.addEventListener(n,songSync)});
+    song.addEventListener("waiting",function(){songWait=true;songSync()});
+    ["playing","pause","error"].forEach(function(n){song.addEventListener(n,function(){songWait=false;songSync()})});
+    if("mediaSession" in navigator&&window.MediaMetadata){
+      navigator.mediaSession.metadata=new MediaMetadata({title:SONG.title,artist:"GAN Open C1 · "+SONG.sub,artwork:[{src:"icon-192.png",sizes:"192x192",type:"image/png"}]});
+    }
+  }
+  if(songOn()){song.pause();return}
+  if(song.error)song.load();
+  var pr=song.play();
+  if(pr&&pr.catch)pr.catch(function(e){if(e&&e.name==="AbortError")return;songWait=false;toast("Non riesco a far partire la canzone: controlla la connessione.",true)});
+}
+function songBox(){
+  var on=songOn(),t=song?song.currentTime:0;
+  return'<div class="song"><div class="song-t">🎵 <b>'+SONG.title+'</b> '+SONG.sub+'</div>'+
+    '<button type="button" class="btn accent" id="song-btn" data-act="song">'+(on?"❚❚ Pausa":t>0&&!song.ended?"▶ Riprendi":"▶ Fai partire")+'</button>'+
+    '<div class="song-b"><input type="range" id="song-pos" min="0" max="'+Math.floor(songLen())+'" step="1" value="'+Math.floor(t)+'" aria-label="Punto della canzone"><span class="num" id="song-time">'+mmss(t)+' / '+mmss(songLen())+'</span></div>'+
+    '<a class="song-d" href="'+SONG.src+'" download="fartlek-20-minuti.mp3">Scarica sul telefono (19 MB)</a></div>';
+}
 function viewPrep(){
   var g=PREP[ui.view]?ui.view:"g1",d=PREP[g],fatti=prepList(g),nf=d.steps.filter(function(_,i){return fatti.indexOf(i)>=0}).length,tot=d.steps.length;
   return'<p class="prep-when">📅 Massi consiglia di farlo <b>'+d.when+'</b></p><div class="prep-prog'+(nf===tot?' ok':'')+'" role="status"><b>'+(nf===tot?'Allenamento completato! 💪':nf+' di '+tot+' attività fatte')+'</b><div class="pbar"><i style="width:'+(nf/tot*100)+'%"></i></div></div><p class="prep-goal"><b>Corsa nel parco.</b> '+d.goal+'</p><ol class="preplist">'+d.steps.map(function(x,i){
     var ok=fatti.indexOf(i)>=0;
-    return'<li class="card'+(ok?' fatto':'')+'"><div class="ph"><span class="pn">'+(ok?'✓':i+1)+'</span><h2>'+x[0]+'</h2>'+(x[1]?'<span class="pt">'+x[1]+'</span>':'')+'</div><ul>'+x[2].map(function(t){return'<li>'+t+'</li>'}).join("")+'</ul>'+(x[3]?'<p class="pnote">'+x[3]+'</p>':'')+
+    return'<li class="card'+(ok?' fatto':'')+'"><div class="ph"><span class="pn">'+(ok?'✓':i+1)+'</span><h2>'+x[0]+'</h2>'+(x[1]?'<span class="pt">'+x[1]+'</span>':'')+'</div><ul>'+x[2].map(function(t){return'<li>'+t+'</li>'}).join("")+'</ul>'+(x[3]?'<p class="pnote">'+x[3]+'</p>':'')+(x[4]?songBox():'')+
       '<button type="button" class="btn pck" id="prep-'+i+'" data-act="prepTog" data-g="'+g+'" data-i="'+i+'" aria-pressed="'+ok+'" aria-label="'+x[0]+': fatto">'+(ok?'✓ Fatto':'Segna come fatto')+'</button></li>';
   }).join("")+'</ol><p class="hint">Le spunte restano solo su questo telefono: le vedi solo tu.</p>';
 }
@@ -1237,6 +1279,7 @@ root.addEventListener("click",function(e){
     case"del":ui.confirmDel=null;run(sb.from("multe").delete().eq("id",id),"Multa eliminata.");break;
     case"paid":if(f)run(sb.from("multe").update({saldata:!f.paid,data_saldo:f.paid?null:today()}).eq("id",id),f.paid?"Segnata come non saldata.":"Multa saldata.");break;
     case"double":if(f&&!f.doubled)run(sb.from("multe").update({importo:f.amount*2,raddoppiata:true}).eq("id",id),"Importo raddoppiato (art. 22).");break;
+    case"song":songToggle();break;
     case"prepTog":prepToggle(el.dataset.g,+el.dataset.i);render();var pb=$("#prep-"+el.dataset.i);if(pb)pb.focus({preventScroll:true});break;
     case"ogAdd":var on=$("#og-nome").value;if(!on){toast("Scegli il giocatore.",true);break}ogSet(on,ogCount(on)+1);break;
     case"ogStep":ogSet(el.dataset.p,ogCount(el.dataset.p)+(+el.dataset.d));break;
@@ -1305,6 +1348,10 @@ root.addEventListener("click",function(e){
     case"certRmNo":ui.certConfirmRm=null;render();break;
     case"certRm":var nC=el.dataset.p;ui.certConfirmRm=null;run(sb.from("certificati").delete().eq("nome",nC),nC+" tolto dai certificati.");break;
   }
+});
+root.addEventListener("input",function(e){
+  if(e.target.id!=="song-pos")return;
+  if(song)song.currentTime=+e.target.value;else e.target.value=0;
 });
 root.addEventListener("change",function(e){
   var t=e.target;
